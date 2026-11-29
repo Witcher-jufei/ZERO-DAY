@@ -19,3 +19,4 @@
 - [架构与模块边界](Docs/ARCHITECTURE.md)
 - [首个可玩版本与验收](Docs/ROADMAP.md)
 - [性能约束](Docs/PERFORMANCE.md)
+- [美术素材来源](Docs/ASSETS.md)
