@@ -4,15 +4,15 @@
 
 ## 当前状态
 
-已基于本机 UE 5.8 的官方 C++ Blank 模板建立 `ZERO_DAY.uproject` 和单一游戏模块。当前是空白游戏工程，第一人称角色与游戏内容尚未加入。首个玩法目标见 [开发路线](Docs/ROADMAP.md)。
+已基于本机 UE 5.8 的官方 C++ Blank 模板建立工程。`ZD_Base` 地图使用 Quixel Megascans Grass 地表材质。游戏模块 `ZERO_DAY` 使用独立的 `ZDCharacter` 模块中的无网格第一人称角色，支持 WASD 移动、鼠标视角和空格跳跃。首个玩法目标见 [开发路线](Docs/ROADMAP.md)。
 
 ## 打开与编译
 
 1. 在 Visual Studio Installer 中安装 **Game development with C++** 工作负载，并确认包含 MSVC C++ 工具链及 Windows 10/11 SDK。本机首次编译检测到 Win64 SDK 缺失。
 2. 打开 `ZERO_DAY.uproject`；用 Visual Studio 或引擎 `Build.bat` 编译 `Development Editor | Win64`。
-3. 运行 `git status`，确认 `Binaries/`、`Intermediate/`、`Saved/` 未被跟踪，再提交工程版本。
+3. 在 `ZD_Base` 地图点击“播放”，从 PlayerStart 以第一人称进入；按 WASD 移动、鼠标转向、空格跳跃。
 
-当前工程只是可扩展的起点；完成编译后，先加入第一人称角色和交互，再开始生命维持玩法。
+当前角色无可见身体、装备或交互，仅用于最小移动演示。以后增加联机前，需要补充远端角色模型、动画、服务端权限与状态同步。
 
 ## 文档
 

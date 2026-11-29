@@ -1,5 +1,10 @@
 # 美术素材来源
 
+## 玩家角色
+
+- 当前选用 UE 5.8 自带的免费 `ACharacter` 作为第一人称玩家基础，不引入外部人物包。单人演示仅显示相机视角，不显示身体；胶囊负责碰撞和移动。
+- 以后需要可见角色时，可从 UE 5.8 自带的免费第一人称模板人物资源开始挑选，再按联机视角需求导入网格与动画。当前不导入这些资源，避免为不可见身体增加包体、内存和动画开销。
+
 ## 地形草地
 
 - 来源：[Quixel Megascans / Grass](https://www.fab.com/listings/2f4c8d27-9de0-43c4-ae85-1038b4eda16a)，Fab listing `2f4c8d27-9de0-43c4-ae85-1038b4eda16a`，Megascans asset `pe1jvwp0`。
