@@ -1,4 +1,4 @@
-#include "Core/ZDGameMode.h"
+#include "ZDGameMode.h"
 
 #include "ZDPlayerCharacter.h"
 

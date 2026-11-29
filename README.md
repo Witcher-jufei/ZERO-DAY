@@ -8,8 +8,8 @@
 
 ## 打开与编译
 
-1. 在 Visual Studio Installer 中安装 **Game development with C++** 工作负载，并确认包含 MSVC C++ 工具链及 Windows 10/11 SDK。本机首次编译检测到 Win64 SDK 缺失。
-2. 打开 `ZERO_DAY.uproject`；用 Visual Studio 或引擎 `Build.bat` 编译 `Development Editor | Win64`。
+1. 本机已在 `D:\SoftWare\UE5BuildTools\VS2026` 安装 MSVC 工具链，在 `D:\Windows Kits\10` 安装 Windows SDK；其他机器需自行安装兼容工具链与 SDK。
+2. 打开 `ZERO_DAY.uproject`；用引擎 `Build.bat` 编译 `Development Editor | Win64`。本机已验证该配置编译成功。
 3. 在 `ZD_Base` 地图点击“播放”，从 PlayerStart 以第一人称进入；按 WASD 移动、鼠标转向、空格跳跃。
 
 当前角色无可见身体、装备或交互，仅用于最小移动演示。以后增加联机前，需要补充远端角色模型、动画、服务端权限与状态同步。

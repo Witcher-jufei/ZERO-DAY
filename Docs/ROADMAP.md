@@ -3,7 +3,7 @@
 ## 里程碑 0：工程可运行
 
 - [x] 基于本机 UE 5.8 官方 Blank C++ 模板创建 `ZERO_DAY.uproject`、`Config/` 与 `Source/`。
-- [ ] 安装 VS 的 C++ 工具链及 Windows SDK；`Development Editor | Win64` 编译通过。
+- [x] 安装 MSVC C++ 工具链及 Windows SDK；`Development Editor | Win64` 编译通过。
 - [x] 创建基础地形地图 `Content/Maps/ZD_Base.umap`，并设为编辑器及游戏默认地图；应用 Quixel Megascans Grass 地表材质。
 - [x] 加入独立 `ZDCharacter` 模块、最基础的第一人称角色和输入；待本机 C++ 工具链齐全后在编辑器验证。
 - [x] 提交并推送基础工程版本；自动生成目录未被跟踪。
