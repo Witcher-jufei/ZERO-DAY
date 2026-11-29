@@ -1,0 +1,20 @@
+# Unreal Engine generated files
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Local build output and packaging
+Build/**/FileOpenOrder/
+Build/**/PipelineCaches/
+*.log
+
+# Keep project descriptors, source, configuration, content and build settings.
