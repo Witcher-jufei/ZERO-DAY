@@ -4,7 +4,8 @@
 
 - [x] 基于本机 UE 5.8 官方 Blank C++ 模板创建 `ZERO_DAY.uproject`、`Config/` 与 `Source/`。
 - [ ] 安装 VS 的 C++ 工具链及 Windows SDK；`Development Editor | Win64` 编译通过。
-- [ ] 编辑器能打开工程；加入最基础的第一人称角色、输入和小型测试地图。
+- [x] 创建基础地形地图 `Content/Maps/ZD_Base.umap`，并设为编辑器及游戏默认地图；材质待选。
+- [ ] 编辑器能打开工程；加入最基础的第一人称角色和输入。
 - [ ] 提交并推送工程版本；自动生成目录未被跟踪。
 
 ## 里程碑 1：最小可玩闭环
