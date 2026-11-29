@@ -2,10 +2,10 @@
 
 ## 里程碑 0：工程可运行
 
-- 用本机 UE 创建 `ZERO_DAY` 第一人称 C++ 工程。
-- 项目根目录包含 `.uproject`、`Config/`、`Content/`、`Source/`、`Build/`（如引擎生成）。
-- VS `Development Editor | Win64` 编译通过；编辑器中能进入模板地图、移动并退出。
-- 提交 Git 初始版本；自动生成目录未被跟踪。
+- [x] 基于本机 UE 5.8 官方 Blank C++ 模板创建 `ZERO_DAY.uproject`、`Config/` 与 `Source/`。
+- [ ] 安装 VS 的 C++ 工具链及 Windows SDK；`Development Editor | Win64` 编译通过。
+- [ ] 编辑器能打开工程；加入最基础的第一人称角色、输入和小型测试地图。
+- [ ] 提交并推送工程版本；自动生成目录未被跟踪。
 
 ## 里程碑 1：最小可玩闭环
 
