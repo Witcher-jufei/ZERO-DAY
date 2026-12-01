@@ -4,15 +4,15 @@
 
 ## 当前状态
 
-已基于本机 UE 5.8 的官方 C++ Blank 模板建立工程。`ZD_Base` 地图使用 Quixel Megascans Grass 地表材质。游戏模块 `ZERO_DAY` 使用独立的 `ZDCharacter` 模块中的第一人称角色，支持 WASD 移动、鼠标视角、空格跳跃和按住 Shift 奔跑。手臂和腿使用引擎内置基础形状做灰盒展示。首个玩法目标见 [开发路线](Docs/ROADMAP.md)。
+已基于本机 UE 5.8 的官方 C++ Blank 模板建立工程。`ZD_Base` 地图使用 Quixel Megascans Grass 地表材质。游戏模块 `ZERO_DAY` 使用独立的 `ZDCharacter` 模块中的第一人称角色，支持 WASD 移动、鼠标视角、空格跳跃和按住 Shift 奔跑。角色使用 UE 模板 Manny 人物模型及分别对应走路、奔跑的动画。首个玩法目标见 [开发路线](Docs/ROADMAP.md)。
 
 ## 打开与编译
 
 1. 本机已在 `D:\SoftWare\UE5BuildTools\VS2026` 安装 MSVC 工具链，在 `D:\Windows Kits\10` 安装 Windows SDK；其他机器需自行安装兼容工具链与 SDK。
 2. 打开 `ZERO_DAY.uproject`；用引擎 `Build.bat` 编译 `Development Editor | Win64`。本机已验证该配置编译成功。
-3. 在 `ZD_Base` 地图点击“播放”，从 PlayerStart 以第一人称进入；按 WASD 移动、鼠标转向、空格跳跃，按住 Shift 奔跑；向下看可看到灰盒腿。
+3. 在 `ZD_Base` 地图点击“播放”，从 PlayerStart 以第一人称进入；按 WASD 移动、鼠标转向、空格跳跃，按住 Shift 奔跑；向下看可看到人物手臂和腿。
 
-当前角色的可见四肢没有动画、装备或交互，仅用于最小移动演示。以后增加联机前，需要补充远端角色模型、动画、服务端权限与状态同步。
+当前角色有基础待机、走路和奔跑动作，没有装备或交互。以后增加联机前，需要补充远端角色动画、服务端权限与状态同步。
 
 ## 文档
 

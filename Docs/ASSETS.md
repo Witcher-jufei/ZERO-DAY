@@ -2,8 +2,8 @@
 
 ## 玩家角色
 
-- 当前选用 UE 5.8 自带的免费 `ACharacter` 作为第一人称玩家基础，不引入外部人物包。胶囊负责碰撞和移动；手臂、手、腿用 `/Engine/BasicShapes` 中的 Cylinder 和 Sphere 做本地可见灰盒形状，不复制资源到项目。
-- 灰盒四肢没有关节或步行动画，奔跑时也不会摆动。以后制作正式外观和联机角色时，再导入人物网格与动画，并分别处理本地视角和其他玩家看到的身体。
+- 当前人物使用 UE 5.8 第一人称模板提供的 Manny 网格、骨骼及无武器 `BS_Idle_Walk_Run` 动画资源，来源于本机 `Templates/TemplateResources/High/Characters/Content/Mannequins`。为保留资源引用路径和依赖，迁入 `Content/Characters/Mannequins/` 的 41 个资源约 87 MiB。第一人称姿态复制与近景调整使用模板 `ABP_FP_Copy`、`CtrlRig_FPWarp`，迁入 `Content/FirstPerson/Anims/`。
+- 屏幕前方视角不固定显示双手；向下看可见真实手臂和腿。步行、奔跑分别使用 BlendSpace 的走路和慢跑采样，角色移动速度仍为 450/750 cm/s。当前没有专门的第一人称持物动作，也没有联机角色同步。
 
 ## 地形草地
 

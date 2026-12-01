@@ -5,9 +5,10 @@
 #include "ZDPlayerCharacter.generated.h"
 
 class UCameraComponent;
-class UStaticMeshComponent;
+class UBlendSpace;
+class USkeletalMeshComponent;
 
-/** Lightweight first-person character with local-only placeholder limbs. */
+/** Local first-person mannequin with speed-driven locomotion. */
 UCLASS()
 class ZDCHARACTER_API AZDPlayerCharacter : public ACharacter
 {
@@ -16,6 +17,7 @@ class ZDCHARACTER_API AZDPlayerCharacter : public ACharacter
 public:
     AZDPlayerCharacter();
 
+    virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 private:
@@ -28,23 +30,17 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "First Person")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
-    UPROPERTY(VisibleAnywhere, Category = "First Person|Placeholder Limbs")
-    TObjectPtr<UStaticMeshComponent> LeftArm;
+    UPROPERTY(VisibleAnywhere, Category = "First Person")
+    TObjectPtr<USkeletalMeshComponent> FirstPersonMesh;
 
-    UPROPERTY(VisibleAnywhere, Category = "First Person|Placeholder Limbs")
-    TObjectPtr<UStaticMeshComponent> RightArm;
+    UPROPERTY(VisibleDefaultsOnly, Category = "First Person|Animation")
+    TObjectPtr<UBlendSpace> LocomotionBlendSpace;
 
-    UPROPERTY(VisibleAnywhere, Category = "First Person|Placeholder Limbs")
-    TObjectPtr<UStaticMeshComponent> LeftHand;
-
-    UPROPERTY(VisibleAnywhere, Category = "First Person|Placeholder Limbs")
-    TObjectPtr<UStaticMeshComponent> RightHand;
-
-    UPROPERTY(VisibleAnywhere, Category = "First Person|Placeholder Limbs")
-    TObjectPtr<UStaticMeshComponent> LeftLeg;
-
-    UPROPERTY(VisibleAnywhere, Category = "First Person|Placeholder Limbs")
-    TObjectPtr<UStaticMeshComponent> RightLeg;
+    FTimerHandle LocomotionTimer;
+    bool bSprintHeld = false;
+    int32 SpeedAxisIndex = 1;
+    float WalkBlendSpeed = 200.0f;
+    float JogBlendSpeed = 500.0f;
 
     void MoveForward(float Value);
     void MoveRight(float Value);
@@ -54,4 +50,5 @@ private:
     void StopJump();
     void StartSprint();
     void StopSprint();
+    void UpdateLocomotion();
 };

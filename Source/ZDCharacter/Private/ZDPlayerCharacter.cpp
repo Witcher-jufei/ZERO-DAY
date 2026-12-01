@@ -1,14 +1,18 @@
 #include "ZDPlayerCharacter.h"
 
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimSingleNodeInstance.h"
+#include "Animation/BlendSpace.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "Math/RotationMatrix.h"
+#include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 
 AZDPlayerCharacter::AZDPlayerCharacter()
@@ -23,52 +27,95 @@ AZDPlayerCharacter::AZDPlayerCharacter()
     GetCharacterMovement()->JumpZVelocity = 420.0f;
     GetCharacterMovement()->AirControl = 0.2f;
 
-    // ACharacter owns a skeletal mesh component, but the demo loads no skeleton or animation.
-    GetMesh()->SetHiddenInGame(true);
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMesh(
+        TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"));
+    static ConstructorHelpers::FObjectFinder<UBlendSpace> UnarmedLocomotion(
+        TEXT("/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"));
+    static ConstructorHelpers::FClassFinder<UAnimInstance> FirstPersonAnimation(
+        TEXT("/Game/FirstPerson/Anims/ABP_FP_Copy"));
+
+    if (CharacterMesh.Succeeded())
+    {
+        GetMesh()->SetSkeletalMeshAsset(CharacterMesh.Object);
+    }
+    LocomotionBlendSpace = UnarmedLocomotion.Object;
+    GetMesh()->SetRelativeLocation(FVector(-20.0f, 0.0f, -96.0f));
+    GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+    GetMesh()->SetOwnerNoSee(true);
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     GetMesh()->SetCastShadow(false);
+    GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+
+    FirstPersonMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("FirstPersonMesh"));
+    FirstPersonMesh->SetupAttachment(GetMesh());
+    if (CharacterMesh.Succeeded())
+    {
+        FirstPersonMesh->SetSkeletalMeshAsset(CharacterMesh.Object);
+    }
+    if (FirstPersonAnimation.Succeeded())
+    {
+        FirstPersonMesh->SetAnimInstanceClass(FirstPersonAnimation.Class);
+    }
+    FirstPersonMesh->SetOnlyOwnerSee(true);
+    FirstPersonMesh->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+    FirstPersonMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FirstPersonMesh->SetCastShadow(false);
 
     FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FirstPersonCamera"));
-    FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
-    FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
+    FirstPersonCamera->SetupAttachment(FirstPersonMesh, TEXT("head"));
+    FirstPersonCamera->SetRelativeLocationAndRotation(
+        FVector(2.8f, 5.89f, 0.0f), FRotator(0.0f, 90.0f, -90.0f));
     FirstPersonCamera->bUsePawnControlRotation = true;
     FirstPersonCamera->SetFieldOfView(90.0f);
+    FirstPersonCamera->bEnableFirstPersonFieldOfView = true;
+    FirstPersonCamera->bEnableFirstPersonScale = true;
+    FirstPersonCamera->FirstPersonFieldOfView = 70.0f;
+    FirstPersonCamera->FirstPersonScale = 0.6f;
 
-    // Engine basic shapes are shared assets: no character pack, skeletal mesh, or animation is loaded.
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+}
 
-    auto ConfigureLimb = [](UStaticMeshComponent* Limb, UStaticMesh* ShapeMesh, USceneComponent* Parent,
-        const FVector& Location, const FRotator& Rotation, const FVector& Scale)
+void AZDPlayerCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+
+    if (!LocomotionBlendSpace)
     {
-        Limb->SetupAttachment(Parent);
-        Limb->SetStaticMesh(ShapeMesh);
-        Limb->SetRelativeLocationAndRotation(Location, Rotation);
-        Limb->SetRelativeScale3D(Scale);
-        Limb->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Limb->SetGenerateOverlapEvents(false);
-        Limb->SetCastShadow(false);
-        Limb->SetOnlyOwnerSee(true);
-    };
+        UE_LOG(LogTemp, Error, TEXT("First-person locomotion blend space is missing"));
+        return;
+    }
 
-    LeftArm = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftArm"));
-    RightArm = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightArm"));
-    LeftHand = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftHand"));
-    RightHand = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightHand"));
-    LeftLeg = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftLeg"));
-    RightLeg = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightLeg"));
+    const FBlendParameter& FirstAxis = LocomotionBlendSpace->GetBlendParameter(0);
+    SpeedAxisIndex = FirstAxis.DisplayName.Contains(TEXT("Speed"), ESearchCase::IgnoreCase) ? 0 : 1;
+    const FBlendParameter& SpeedAxis = LocomotionBlendSpace->GetBlendParameter(SpeedAxisIndex);
+    WalkBlendSpeed = SpeedAxis.Max * 0.5f;
+    JogBlendSpeed = SpeedAxis.Max;
 
-    ConfigureLimb(LeftArm, CylinderMesh.Object, FirstPersonCamera,
-        FVector(28.0f, -20.0f, -33.0f), FRotator(65.0f, 0.0f, 0.0f), FVector(0.09f, 0.09f, 0.55f));
-    ConfigureLimb(RightArm, CylinderMesh.Object, FirstPersonCamera,
-        FVector(28.0f, 20.0f, -33.0f), FRotator(65.0f, 0.0f, 0.0f), FVector(0.09f, 0.09f, 0.55f));
-    ConfigureLimb(LeftHand, SphereMesh.Object, FirstPersonCamera,
-        FVector(53.0f, -20.0f, -21.0f), FRotator::ZeroRotator, FVector(0.14f, 0.12f, 0.11f));
-    ConfigureLimb(RightHand, SphereMesh.Object, FirstPersonCamera,
-        FVector(53.0f, 20.0f, -21.0f), FRotator::ZeroRotator, FVector(0.14f, 0.12f, 0.11f));
-    ConfigureLimb(LeftLeg, CylinderMesh.Object, GetCapsuleComponent(),
-        FVector(12.0f, -15.0f, -43.0f), FRotator::ZeroRotator, FVector(0.13f, 0.13f, 0.72f));
-    ConfigureLimb(RightLeg, CylinderMesh.Object, GetCapsuleComponent(),
-        FVector(12.0f, 15.0f, -43.0f), FRotator::ZeroRotator, FVector(0.13f, 0.13f, 0.72f));
+    for (const FBlendSample& Sample : LocomotionBlendSpace->GetBlendSamples())
+    {
+        if (Sample.Animation)
+        {
+            const FString Name = Sample.Animation->GetName();
+            if (Name == TEXT("MF_Unarmed_Walk_Fwd"))
+            {
+                WalkBlendSpeed = Sample.SampleValue[SpeedAxisIndex];
+            }
+            else if (Name == TEXT("MF_Unarmed_Jog_Fwd"))
+            {
+                JogBlendSpeed = Sample.SampleValue[SpeedAxisIndex];
+            }
+        }
+    }
+
+    UE_LOG(LogTemp, Display, TEXT("Mannequin locomotion ready: mesh=%s, speed axis=%s, walk=%.1f, jog=%.1f"),
+        *GetNameSafe(GetMesh()->GetSkeletalMeshAsset()), *SpeedAxis.DisplayName,
+        WalkBlendSpeed, JogBlendSpeed);
+
+    GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    GetMesh()->SetAnimation(LocomotionBlendSpace);
+    GetMesh()->Play(true);
+    UpdateLocomotion();
+    GetWorldTimerManager().SetTimer(LocomotionTimer, this, &AZDPlayerCharacter::UpdateLocomotion, 0.05f, true);
+
 }
 
 void AZDPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -126,10 +173,36 @@ void AZDPlayerCharacter::StopJump()
 
 void AZDPlayerCharacter::StartSprint()
 {
+    bSprintHeld = true;
     GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
 }
 
 void AZDPlayerCharacter::StopSprint()
 {
+    bSprintHeld = false;
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void AZDPlayerCharacter::UpdateLocomotion()
+{
+    UAnimSingleNodeInstance* Animation = GetMesh()->GetSingleNodeInstance();
+    if (!Animation)
+    {
+        return;
+    }
+
+    const FVector Velocity = GetCharacterMovement()->Velocity;
+    const float GroundSpeed = Velocity.Size2D();
+    const float MaxMovementSpeed = bSprintHeld ? SprintSpeed : WalkSpeed;
+    const float TargetAnimationSpeed = bSprintHeld ? JogBlendSpeed : WalkBlendSpeed;
+    const float AnimationSpeed = TargetAnimationSpeed * FMath::Clamp(GroundSpeed / MaxMovementSpeed, 0.0f, 1.0f);
+    const FVector LocalVelocity = GetActorTransform().InverseTransformVectorNoScale(Velocity);
+    const float Direction = GroundSpeed > 1.0f
+        ? FMath::RadiansToDegrees(FMath::Atan2(LocalVelocity.Y, LocalVelocity.X))
+        : 0.0f;
+
+    FVector BlendInput = FVector::ZeroVector;
+    BlendInput[SpeedAxisIndex] = AnimationSpeed;
+    BlendInput[1 - SpeedAxisIndex] = Direction;
+    Animation->SetBlendSpacePosition(BlendInput);
 }
